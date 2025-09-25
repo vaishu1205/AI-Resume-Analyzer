@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Resume Analyzer & Career Coach</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css" />
+
+    <!-- Font Awesome for icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- Navigation -->
+    <nav class="navbar">
+      <div class="container">
+        <div class="nav-brand">
+          <i class="fas fa-brain"></i>
+          <span>AI Resume Analyzer</span>
+        </div>
+        <div class="nav-links">
+          <a href="#home">Home</a>
+          <a href="#features">Features</a>
+          <a href="#how-it-works">How It Works</a>
+          <a href="dashboard.html"
+            ><i class="fas fa-chart-line"></i> Dashboard</a
+          >
+          <button class="btn-primary" id="loginBtn">Login</button>
+          <button class="btn-secondary" id="registerBtn">Sign Up</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+      <div class="container">
+        <div class="hero-content">
+          <h1 class="hero-title">
+            Ace Your Job Hunt with
+            <span class="gradient-text">AI-Powered</span>
+            Resume Analysis
+          </h1>
+          <p class="hero-subtitle">
+            Get instant insights on how well your resume matches job
+            descriptions. Discover missing skills, receive personalized career
+            advice, and boost your chances of landing interviews.
+          </p>
+          <div class="hero-buttons">
+            <button class="btn-large btn-primary" id="getStartedBtn">
+              <i class="fas fa-rocket"></i> Get Started Free
+            </button>
+            <button class="btn-large btn-outline" id="learnMoreBtn">
+              <i class="fas fa-play-circle"></i> See How It Works
+            </button>
+          </div>
+        </div>
+        <div class="hero-image">
+          <div class="floating-card">
+            <i class="fas fa-file-alt"></i>
+            <span>Resume Analysis</span>
+          </div>
+          <div class="floating-card">
+            <i class="fas fa-briefcase"></i>
+            <span>Job Matching</span>
+          </div>
+          <div class="floating-card">
+            <i class="fas fa-chart-line"></i>
+            <span>Career Insights</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Upload Section -->
+    <section class="upload-section" id="upload">
+      <div class="container">
+        <h2 class="section-title">Start Your Analysis</h2>
+        <p class="section-subtitle">
+          Upload your resume and job description to get instant insights
+        </p>
+
+        <div class="upload-container">
+          <!-- Resume Upload -->
+          <div class="upload-box">
+            <div class="upload-icon">
+              <i class="fas fa-file-upload"></i>
+            </div>
+            <h3>Upload Resume</h3>
+            <p>Drop your resume here or click to browse</p>
+            <input
+              type="file"
+              id="resumeInput"
+              accept=".pdf,.docx,.doc,.txt"
+              hidden
+            />
+            <button
+              class="btn-upload"
+              onclick="document.getElementById('resumeInput').click()"
+            >
+              <i class="fas fa-cloud-upload-alt"></i> Choose File
+            </button>
+            <span class="file-name" id="resumeFileName">No file chosen</span>
+            <div class="file-formats">Supports: PDF, DOCX, TXT (Max 10MB)</div>
+          </div>
+
+          <!-- JD Upload -->
+          <div class="upload-box">
+            <div class="upload-icon">
+              <i class="fas fa-briefcase"></i>
+            </div>
+            <h3>Job Description</h3>
+            <p>Paste job description or upload file</p>
+
+            <!-- Tabs -->
+            <div class="tabs">
+              <button class="tab-btn active" data-tab="paste">
+                Paste Text
+              </button>
+              <button class="tab-btn" data-tab="upload">Upload File</button>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="tab-content active" id="paste">
+              <textarea
+                id="jdText"
+                placeholder="Paste the job description here..."
+                rows="6"
+              ></textarea>
+            </div>
+
+            <div class="tab-content" id="upload">
+              <input
+                type="file"
+                id="jdInput"
+                accept=".pdf,.docx,.doc,.txt"
+                hidden
+              />
+              <button
+                class="btn-upload"
+                onclick="document.getElementById('jdInput').click()"
+              >
+                <i class="fas fa-cloud-upload-alt"></i> Choose File
+              </button>
+              <span class="file-name" id="jdFileName">No file chosen</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Analyze Button -->
+        <div class="analyze-btn-container">
+          <button class="btn-analyze" id="analyzeBtn">
+            <i class="fas fa-magic"></i> Analyze Resume
+          </button>
+          <div class="loading-spinner" id="loadingSpinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <span>Analyzing your resume...</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+      <div class="container">
+        <h2 class="section-title">Powerful Features</h2>
+        <p class="section-subtitle">
+          Everything you need to optimize your job applications
+        </p>
+
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i class="fas fa-brain"></i>
+            </div>
+            <h3>AI-Powered Analysis</h3>
+            <p>
+              Advanced NLP algorithms analyze your resume against job
+              requirements
+            </p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i class="fas fa-percentage"></i>
+            </div>
+            <h3>Match Score</h3>
+            <p>Get precise match percentage with detailed skill breakdown</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i class="fas fa-list-check"></i>
+            </div>
+            <h3>Missing Skills</h3>
+            <p>Identify exactly which skills you need to add to your resume</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i class="fas fa-graduation-cap"></i>
+            </div>
+            <h3>Course Suggestions</h3>
+            <p>Personalized course recommendations to bridge skill gaps</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i class="fas fa-route"></i>
+            </div>
+            <h3>Career Paths</h3>
+            <p>Discover alternative career options based on your skills</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i class="fas fa-download"></i>
+            </div>
+            <h3>PDF Reports</h3>
+            <p>Download detailed analysis reports for future reference</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="how-it-works" id="how-it-works">
+      <div class="container">
+        <h2 class="section-title">How It Works</h2>
+        <p class="section-subtitle">Get hired faster in 3 simple steps</p>
+
+        <div class="steps">
+          <div class="step">
+            <div class="step-number">1</div>
+            <div class="step-content">
+              <h3>Upload Documents</h3>
+              <p>Upload your resume and the job description you're targeting</p>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-number">2</div>
+            <div class="step-content">
+              <h3>AI Analysis</h3>
+              <p>Our AI analyzes skills, experience, and semantic matching</p>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-number">3</div>
+            <div class="step-content">
+              <h3>Get Insights</h3>
+              <p>Receive detailed feedback, tips, and career suggestions</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Login Modal -->
+    <div class="modal" id="loginModal">
+      <div class="modal-content">
+        <span class="close" id="closeLoginModal">&times;</span>
+        <h2>Login</h2>
+        <form id="loginForm">
+          <div class="form-group">
+            <label>Email</label>
+            <input
+              type="email"
+              id="loginEmail"
+              placeholder="Enter your email"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input
+              type="password"
+              id="loginPassword"
+              placeholder="Enter your password"
+              required
+            />
+          </div>
+          <button type="submit" class="btn-primary btn-block">Login</button>
+        </form>
+        <p class="modal-footer">
+          Don't have an account? <a href="#" id="switchToRegister">Sign Up</a>
+        </p>
+      </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div class="modal" id="registerModal">
+      <div class="modal-content">
+        <span class="close" id="closeRegisterModal">&times;</span>
+        <h2>Create Account</h2>
+        <form id="registerForm">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input
+              type="text"
+              id="registerName"
+              placeholder="Enter your full name"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input
+              type="email"
+              id="registerEmail"
+              placeholder="Enter your email"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input
+              type="password"
+              id="registerPassword"
+              placeholder="Create a password"
+              required
+            />
+          </div>
+          <button type="submit" class="btn-primary btn-block">Sign Up</button>
+        </form>
+        <p class="modal-footer">
+          Already have an account? <a href="#" id="switchToLogin">Login</a>
+        </p>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <p>
+          &copy; 2025 AI Resume Analyzer. Built with ❤️ for job seekers
+          worldwide.
+        </p>
+      </div>
+    </footer>
+    <!-- Email Verification Modal -->
+    <div class="modal" id="verificationModal">
+      <div class="modal-content">
+        <span class="close" id="closeVerificationModal">&times;</span>
+        <h2>📧 Verify Your Email</h2>
+        <p>Enter the 6-digit code sent to your email</p>
+        <form id="verificationForm">
+          <div class="form-group">
+            <input
+              type="text"
+              id="verificationCode"
+              placeholder="000000"
+              maxlength="6"
+              required
+              style="text-align: center; font-size: 24px; letter-spacing: 10px"
+            />
+            <input type="hidden" id="verificationEmail" />
+          </div>
+          <button type="submit" class="btn-primary btn-block">Verify</button>
+        </form>
+        <p class="modal-footer">
+          Didn't receive? <a href="#" id="resendCode">Resend Code</a>
+        </p>
+      </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="js/main.js"></script>
+
+    <script>
+      // Check if user is already logged in - but don't break existing functionality
+      document.addEventListener("DOMContentLoaded", function () {
+        const authToken = localStorage.getItem("authToken");
+
+        // Only modify if user is logged in
+        if (authToken) {
+          const loginBtn = document.getElementById("loginBtn");
+          const registerBtn = document.getElementById("registerBtn");
+
+          // Hide login button
+          if (loginBtn) {
+            loginBtn.style.display = "none";
+          }
+
+          // Change register button to show user name
+          if (registerBtn) {
+            // Get user name from localStorage or API
+            const userName = localStorage.getItem("userName") || "Profile";
+            registerBtn.textContent = userName;
+            registerBtn.className = "btn-primary"; // Change to primary color
+
+            // Make it clickable to go to profile
+            registerBtn.onclick = function (e) {
+              e.preventDefault();
+              window.location.href = "profile.html";
+            };
+          }
+        }
+        // If no token, leave buttons as they are (don't modify them)
+      });
+    </script>
+
+    <!-- <script>
+      // Check if user is already logged in - but don't break existing functionality
+      document.addEventListener("DOMContentLoaded", function () {
+        const authToken = localStorage.getItem("authToken");
+
+        // Only modify if user is logged in
+        if (authToken) {
+          const loginBtn = document.getElementById("loginBtn");
+          const registerBtn = document.getElementById("registerBtn");
+
+          // Hide login button
+          if (loginBtn) {
+            loginBtn.style.display = "none";
+          }
+
+          // Change register button to dashboard link
+          if (registerBtn) {
+            registerBtn.textContent = "loginModal";
+            registerBtn.className = "btn-primary"; // Change to primary color
+           
+          }
+        }
+        // If no token, leave buttons as they are (don't modify them)
+      });
+    </script> -->
+    <!-- <script>
+      // Check if user is already logged in
+      const authToken = localStorage.getItem("authToken");
+      if (authToken) {
+        // User is logged in, show different navigation
+        const loginBtn = document.getElementById("loginBtn");
+        const registerBtn = document.getElementById("registerBtn");
+
+        if (loginBtn) loginBtn.style.display = "none";
+        if (registerBtn) {
+          registerBtn.textContent = "Dashboard";
+          registerBtn.onclick = () => (window.location.href = "dashboard.html");
+        }
+      }
+    </script> -->
+  </body>
+</html>

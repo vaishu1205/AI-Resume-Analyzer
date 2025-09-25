@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Analysis History - AI Resume Analyzer</title>
+
+    <link rel="stylesheet" href="css/style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- Navigation -->
+    <nav class="navbar">
+      <div class="container">
+        <div class="nav-brand">
+          <i class="fas fa-brain"></i>
+          <span>AI Resume Analyzer</span>
+        </div>
+        <div class="nav-links">
+          <a href="index.html"><i class="fas fa-home"></i> Home</a>
+          <a href="dashboard.html"
+            ><i class="fas fa-chart-line"></i> Dashboard</a
+          >
+          <a href="history.html" class="active"
+            ><i class="fas fa-history"></i> History</a
+          >
+          <a href="profile.html"><i class="fas fa-user"></i> Profile</a>
+          <button class="btn-primary" id="logoutBtn">Logout</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- History Container -->
+    <div class="container" style="padding: 2rem 0">
+      <h1><i class="fas fa-history"></i> Analysis History</h1>
+      <p style="color: #6b7280; margin-bottom: 2rem">
+        View all your past resume analyses
+      </p>
+
+      <!-- Loading State -->
+      <div id="historyLoading" class="loading">
+        <i class="fas fa-spinner fa-spin"></i> Loading your history...
+      </div>
+
+      <!-- History Table -->
+      <div id="historyContainer" style="display: none">
+        <div class="card">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Resume</th>
+                <th>Job Description</th>
+                <th>Match Score</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody">
+              <!-- Data will be inserted here -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div
+        id="emptyState"
+        style="display: none; text-align: center; padding: 3rem"
+      >
+        <i
+          class="fas fa-inbox"
+          style="font-size: 4rem; color: #9ca3af; margin-bottom: 1rem"
+        ></i>
+        <h3>No Analysis History</h3>
+        <p style="color: #6b7280">You haven't analyzed any resumes yet.</p>
+        <a href="index.html" class="btn-primary" style="margin-top: 1rem">
+          <i class="fas fa-plus"></i> Start New Analysis
+        </a>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <p>&copy; 2025 AI Resume Analyzer. Track your progress.</p>
+      </div>
+    </footer>
+
+    <!-- Analysis Details Modal -->
+    <div class="modal" id="analysisModal">
+      <div class="modal-content" style="max-width: 800px">
+        <span class="close" id="closeAnalysisModal">&times;</span>
+        <h2 id="analysisTitle">Analysis Details</h2>
+
+        <div id="analysisDetails">
+          <!-- Content will be loaded here -->
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const API_BASE_URL = "http://localhost:5000/api";
+      const authToken = localStorage.getItem("authToken");
+
+      // Check if logged in
+      if (!authToken) {
+        alert("Please login to view history");
+        window.location.href = "index.html";
+      }
+
+      // Load history
+      async function loadHistory() {
+        try {
+          const response = await fetch(`${API_BASE_URL}/history`, {
+            headers: {
+              Authorization: `Bearer ${authToken}`,
+            },
+          });
+
+          const data = await response.json();
+
+          document.getElementById("historyLoading").style.display = "none";
+
+          if (data.history && data.history.length > 0) {
+            document.getElementById("historyContainer").style.display = "block";
+            displayHistory(data.history);
+          } else {
+            document.getElementById("emptyState").style.display = "block";
+          }
+        } catch (error) {
+          console.error("Error loading history:", error);
+          document.getElementById("historyLoading").innerHTML =
+            '<p style="color: #ef4444;">Error loading history. Please try again.</p>';
+        }
+      }
+
+      function displayHistory(history) {
+        const tbody = document.getElementById("historyTableBody");
+        tbody.innerHTML = "";
+
+        history.forEach((item) => {
+          const row = document.createElement("tr");
+
+          // Score color
+          let scoreColor = "#ef4444";
+          if (item.match_score >= 80) scoreColor = "#10b981";
+          else if (item.match_score >= 60) scoreColor = "#f59e0b";
+
+          row.innerHTML = `
+                    <td>${new Date(item.created_at).toLocaleDateString()}</td>
+                    <td>${item.resume_filename}</td>
+                    <td>${item.jd_filename}</td>
+                    <td><strong style="color: ${scoreColor};">${item.match_score.toFixed(
+            1
+          )}%</strong></td>
+                    <td>
+                        <button class="btn-primary" style="padding: 0.5rem 1rem;" onclick="viewDetails(${
+                          item.id
+                        })">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                    </td>
+                `;
+          tbody.appendChild(row);
+        });
+      }
+
+      async function viewDetails(id) {
+        try {
+          const response = await fetch(
+            `${API_BASE_URL}/history/detailed/${id}`,
+            {
+              headers: { Authorization: `Bearer ${authToken}` },
+            }
+          );
+
+          if (response.ok) {
+            const data = await response.json();
+            showAnalysisModal(data);
+          } else {
+            showNotification("Failed to load analysis details", "error");
+          }
+        } catch (error) {
+          console.error("Error loading details:", error);
+          showNotification("Error loading details", "error");
+        }
+      }
+
+      function showAnalysisModal(analysis) {
+        const modal = document.getElementById("analysisModal");
+        const details = document.getElementById("analysisDetails");
+
+        details.innerHTML = `
+        <div class="analysis-info">
+            <div class="info-row">
+                <strong>Date:</strong> ${new Date(
+                  analysis.created_at
+                ).toLocaleDateString()}
+            </div>
+            <div class="info-row">
+                <strong>Resume:</strong> ${analysis.resume_filename}
+            </div>
+            <div class="info-row">
+                <strong>Job Description:</strong> ${analysis.jd_filename}
+            </div>
+            <div class="info-row">
+                <strong>Match Score:</strong> 
+                <span style="font-size: 1.5rem; font-weight: bold; color: ${
+                  analysis.match_score >= 80
+                    ? "#10b981"
+                    : analysis.match_score >= 60
+                    ? "#f59e0b"
+                    : "#ef4444"
+                }">
+                    ${analysis.match_score.toFixed(1)}%
+                </span>
+            </div>
+        </div>
+        
+        <div style="margin-top: 2rem; padding: 1rem; background: #f3f4f6; border-radius: 0.5rem;">
+            <p><i class="fas fa-info-circle"></i> Detailed analysis results are stored during the analysis process. This is a basic view showing the core information.</p>
+        </div>
+    `;
+
+        modal.classList.add("active");
+      }
+
+      // Close modal
+      document
+        .getElementById("closeAnalysisModal")
+        ?.addEventListener("click", () => {
+          document.getElementById("analysisModal").classList.remove("active");
+        });
+
+      // Close modal when clicking outside
+      window.addEventListener("click", (e) => {
+        if (e.target === document.getElementById("analysisModal")) {
+          document.getElementById("analysisModal").classList.remove("active");
+        }
+      });
+
+      // Logout
+      document.getElementById("logoutBtn")?.addEventListener("click", () => {
+        localStorage.removeItem("authToken");
+        window.location.href = "index.html";
+      });
+
+      // Load on page load
+      loadHistory();
+    </script>
+
+    <style>
+      .history-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .history-table th,
+      .history-table td {
+        padding: 1rem;
+        text-align: left;
+        border-bottom: 1px solid #e5e7eb;
+      }
+
+      .history-table th {
+        background: #f3f4f6;
+        font-weight: 600;
+      }
+
+      .history-table tr:hover {
+        background: #f9fafb;
+      }
+
+      .nav-links a.active {
+        color: #6366f1;
+      }
+
+      .loading {
+        text-align: center;
+        padding: 2rem;
+        color: #6b7280;
+      }
+      .analysis-info {
+        margin-bottom: 1.5rem;
+      }
+
+      .info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #e5e7eb;
+      }
+
+      .info-row:last-child {
+        border-bottom: none;
+      }
+    </style>
+  </body>
+</html>

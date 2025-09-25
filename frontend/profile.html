@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Profile - AI Resume Analyzer</title>
+
+    <link rel="stylesheet" href="css/style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- Navigation -->
+    <nav class="navbar">
+      <div class="container">
+        <div class="nav-brand">
+          <i class="fas fa-brain"></i>
+          <span>AI Resume Analyzer</span>
+        </div>
+        <div class="nav-links">
+          <a href="index.html"><i class="fas fa-home"></i> Home</a>
+          <a href="dashboard.html"
+            ><i class="fas fa-chart-line"></i> Dashboard</a
+          >
+          <a href="history.html"><i class="fas fa-history"></i> History</a>
+          <a href="profile.html" class="active"
+            ><i class="fas fa-user"></i> Profile</a
+          >
+          <button class="btn-primary" id="logoutBtn">Logout</button>
+        </div>
+        <!-- <div class="nav-links"> -->
+        <!-- <a href="index.html"><i class="fas fa-home"></i> Home</a>
+          <a href="history.html"><i class="fas fa-history"></i> History</a>
+          <a href="profile.html" class="active"
+            ><i class="fas fa-user"></i> Profile</a
+          >
+          <button class="btn-primary" id="logoutBtn">Logout</button>
+        </div> -->
+      </div>
+    </nav>
+
+    <!-- Profile Container -->
+    <div class="container" style="padding: 2rem 0; max-width: 800px">
+      <!-- Profile Header -->
+      <div class="profile-header">
+        <div class="profile-avatar">
+          <i class="fas fa-user-circle"></i>
+        </div>
+        <div class="profile-info">
+          <h1 id="profileName">Loading...</h1>
+          <p id="profileEmail">Loading...</p>
+          <span class="verification-status" id="verificationStatus">
+            <i class="fas fa-clock"></i> Checking verification...
+          </span>
+        </div>
+      </div>
+
+      <!-- Profile Stats -->
+      <div class="profile-stats">
+        <div class="stat-card">
+          <div class="stat-number" id="totalAnalyses">0</div>
+          <div class="stat-label">Total Analyses</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="avgScore">0%</div>
+          <div class="stat-label">Average Score</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="memberSince">-</div>
+          <div class="stat-label">Member Since</div>
+        </div>
+      </div>
+
+      <!-- Profile Settings -->
+      <div class="card">
+        <h2><i class="fas fa-cog"></i> Profile Settings</h2>
+
+        <form id="updateProfileForm">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input
+              type="text"
+              id="updateName"
+              placeholder="Enter your full name"
+            />
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="updateEmail" disabled />
+            <small>Email cannot be changed</small>
+          </div>
+          <button type="submit" class="btn-primary">
+            <i class="fas fa-save"></i> Update Profile
+          </button>
+        </form>
+      </div>
+
+      <!-- Change Password -->
+      <div class="card">
+        <h2><i class="fas fa-key"></i> Change Password</h2>
+
+        <form id="changePasswordForm">
+          <div class="form-group">
+            <label>Current Password</label>
+            <input
+              type="password"
+              id="currentPassword"
+              placeholder="Enter current password"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label>New Password</label>
+            <input
+              type="password"
+              id="newPassword"
+              placeholder="Enter new password"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label>Confirm New Password</label>
+            <input
+              type="password"
+              id="confirmPassword"
+              placeholder="Confirm new password"
+              required
+            />
+          </div>
+          <button type="submit" class="btn-primary">
+            <i class="fas fa-lock"></i> Change Password
+          </button>
+        </form>
+      </div>
+
+      <!-- Account Actions -->
+      <div class="card">
+        <h2><i class="fas fa-exclamation-triangle"></i> Account Actions</h2>
+
+        <div class="action-buttons">
+          <button class="btn-outline" id="downloadDataBtn">
+            <i class="fas fa-download"></i> Download My Data
+          </button>
+
+          <button
+            class="btn-secondary"
+            id="deleteAccountBtn"
+            style="background: #ef4444"
+          >
+            <i class="fas fa-trash"></i> Delete Account
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <p>&copy; 2025 AI Resume Analyzer. Manage your profile.</p>
+      </div>
+    </footer>
+
+    <script>
+      const API_BASE_URL = "http://localhost:5000/api";
+      const authToken = localStorage.getItem("authToken");
+
+      // Check if logged in
+      if (!authToken) {
+        alert("Please login to view profile");
+        window.location.href = "index.html";
+      }
+
+      let currentUser = null;
+
+      // Load profile data
+      async function loadProfile() {
+        try {
+          // Get user profile
+          const response = await fetch(`${API_BASE_URL}/auth/profile`, {
+            headers: { Authorization: `Bearer ${authToken}` },
+          });
+
+          if (response.ok) {
+            currentUser = await response.json();
+            displayProfile(currentUser);
+          } else {
+            throw new Error("Failed to load profile");
+          }
+
+          // Get user statistics
+          await loadUserStats();
+        } catch (error) {
+          console.error("Error loading profile:", error);
+          showNotification("Error loading profile", "error");
+        }
+      }
+
+      function displayProfile(user) {
+        document.getElementById("profileName").textContent =
+          user.full_name || "No name set";
+        document.getElementById("profileEmail").textContent = user.email;
+
+        // Verification status
+        const verificationEl = document.getElementById("verificationStatus");
+        if (user.is_verified) {
+          verificationEl.innerHTML =
+            '<i class="fas fa-check-circle" style="color: #10b981;"></i> Verified';
+        } else {
+          verificationEl.innerHTML =
+            '<i class="fas fa-exclamation-circle" style="color: #ef4444;"></i> Not Verified';
+        }
+
+        // Fill form fields
+        document.getElementById("updateName").value = user.full_name || "";
+        document.getElementById("updateEmail").value = user.email;
+
+        // Member since
+        const memberDate = new Date(user.created_at).toLocaleDateString(
+          "en-US",
+          {
+            month: "short",
+            year: "numeric",
+          }
+        );
+        document.getElementById("memberSince").textContent = memberDate;
+      }
+
+      async function loadUserStats() {
+        try {
+          const response = await fetch(`${API_BASE_URL}/history`, {
+            headers: { Authorization: `Bearer ${authToken}` },
+          });
+
+          if (response.ok) {
+            const data = await response.json();
+            const analyses = data.history || [];
+
+            document.getElementById("totalAnalyses").textContent =
+              analyses.length;
+
+            if (analyses.length > 0) {
+              const avgScore =
+                analyses.reduce(
+                  (sum, analysis) => sum + analysis.match_score,
+                  0
+                ) / analyses.length;
+              document.getElementById("avgScore").textContent =
+                Math.round(avgScore) + "%";
+            }
+          }
+        } catch (error) {
+          console.error("Error loading stats:", error);
+        }
+      }
+
+      // Update profile
+      document
+        .getElementById("updateProfileForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const newName = document.getElementById("updateName").value;
+
+          try {
+            const response = await fetch(
+              `${API_BASE_URL}/auth/update-profile`,
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  Authorization: `Bearer ${authToken}`,
+                },
+                body: JSON.stringify({ full_name: newName }),
+              }
+            );
+
+            const data = await response.json();
+
+            if (response.ok) {
+              showNotification("Profile updated successfully!", "success");
+              currentUser.full_name = newName;
+              document.getElementById("profileName").textContent = newName;
+            } else {
+              showNotification(
+                data.error || "Failed to update profile",
+                "error"
+              );
+            }
+          } catch (error) {
+            showNotification("Network error", "error");
+          }
+        });
+
+      // Change password
+      document
+        .getElementById("changePasswordForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const currentPassword =
+            document.getElementById("currentPassword").value;
+          const newPassword = document.getElementById("newPassword").value;
+          const confirmPassword =
+            document.getElementById("confirmPassword").value;
+
+          if (newPassword !== confirmPassword) {
+            showNotification("Passwords do not match", "error");
+            return;
+          }
+
+          try {
+            const response = await fetch(
+              `${API_BASE_URL}/auth/change-password`,
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  Authorization: `Bearer ${authToken}`,
+                },
+                body: JSON.stringify({
+                  current_password: currentPassword,
+                  new_password: newPassword,
+                }),
+              }
+            );
+
+            const data = await response.json();
+
+            if (response.ok) {
+              showNotification("Password changed successfully!", "success");
+              document.getElementById("changePasswordForm").reset();
+            } else {
+              showNotification(
+                data.error || "Failed to change password",
+                "error"
+              );
+            }
+          } catch (error) {
+            showNotification("Network error", "error");
+          }
+        });
+
+      // Download data
+      document
+        .getElementById("downloadDataBtn")
+        .addEventListener("click", async () => {
+          try {
+            const response = await fetch(`${API_BASE_URL}/auth/download-data`, {
+              headers: { Authorization: `Bearer ${authToken}` },
+            });
+
+            if (response.ok) {
+              const data = await response.json();
+
+              const blob = new Blob([JSON.stringify(data, null, 2)], {
+                type: "application/json",
+              });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = `my-data-${
+                new Date().toISOString().split("T")[0]
+              }.json`;
+              a.click();
+              URL.revokeObjectURL(url);
+
+              showNotification("Data downloaded successfully!", "success");
+            } else {
+              showNotification("Failed to download data", "error");
+            }
+          } catch (error) {
+            showNotification("Network error", "error");
+          }
+        });
+
+      // Delete account
+      document
+        .getElementById("deleteAccountBtn")
+        .addEventListener("click", () => {
+          if (
+            confirm(
+              "Are you sure you want to delete your account? This action cannot be undone."
+            )
+          ) {
+            if (
+              confirm(
+                "This will permanently delete all your data. Are you absolutely sure?"
+              )
+            ) {
+              deleteAccount();
+            }
+          }
+        });
+
+      async function deleteAccount() {
+        try {
+          const response = await fetch(`${API_BASE_URL}/auth/delete-account`, {
+            method: "DELETE",
+            headers: { Authorization: `Bearer ${authToken}` },
+          });
+
+          if (response.ok) {
+            showNotification("Account deleted successfully", "success");
+            localStorage.removeItem("authToken");
+            setTimeout(() => {
+              window.location.href = "index.html";
+            }, 2000);
+          } else {
+            showNotification("Failed to delete account", "error");
+          }
+        } catch (error) {
+          showNotification("Network error", "error");
+        }
+      }
+
+      // Logout
+      document.getElementById("logoutBtn").addEventListener("click", () => {
+        localStorage.removeItem("authToken");
+        window.location.href = "index.html";
+      });
+
+      // Utility functions
+      function showNotification(message, type) {
+        const notification = document.createElement("div");
+        notification.style.cssText = `
+                position: fixed; top: 20px; right: 20px; padding: 1rem 1.5rem;
+                background: ${type === "success" ? "#10b981" : "#ef4444"}; 
+                color: white; border-radius: 0.5rem; z-index: 9999;
+                animation: slideIn 0.3s ease;
+            `;
+        notification.textContent = message;
+        document.body.appendChild(notification);
+
+        setTimeout(() => notification.remove(), 4000);
+      }
+
+      // Load profile on page load
+      loadProfile();
+    </script>
+
+    <style>
+      .profile-header {
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        margin-bottom: 2rem;
+        padding: 2rem;
+        background: white;
+        border-radius: 1rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      }
+
+      .profile-avatar {
+        font-size: 5rem;
+        color: var(--primary-color);
+      }
+
+      .profile-info h1 {
+        margin: 0 0 0.5rem 0;
+      }
+
+      .profile-info p {
+        margin: 0 0 1rem 0;
+        color: var(--gray);
+        font-size: 1.125rem;
+      }
+
+      .verification-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+      }
+
+      .profile-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+      }
+
+      .stat-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 1rem;
+        text-align: center;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      }
+
+      .stat-number {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+      }
+
+      .stat-label {
+        color: var(--gray);
+        font-size: 0.875rem;
+      }
+
+      .action-buttons {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+
+      .nav-links a.active {
+        color: var(--primary-color);
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateX(100%);
+        }
+        to {
+          transform: translateX(0);
+        }
+      }
+    </style>
+  </body>
+</html>

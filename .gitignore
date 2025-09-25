@@ -1,0 +1,105 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environment
+venv/
+env/
+ENV/
+.venv/
+.env/
+
+# Database (contains user data - don't share)
+*.db
+*.sqlite
+*.sqlite3
+resume_analyzer.db
+
+# Uploads (contains user files - don't share)
+uploads/
+backend/uploads/
+**/uploads/
+
+# IDE/Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Environment variables
+.env
+.env.local
+.env.production
+.env.test
+
+# Log files
+*.log
+logs/
+
+# Cache
+.cache/
+.pytest_cache/
+
+# Flask
+instance/
+.webassets-cache
+
+# AI/ML model cache
+.transformers_cache/
+.cache/huggingface/
+
+# Node modules (if any)
+node_modules/
+
+# System files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.temp
+temp/
+tmp/
+
+# Backup files
+*.bak
+*.backup
+*~
+
+# User-specific files (don't share personal data)
+data/sample_resumes/*.pdf
+data/sample_resumes/*.docx
+data/sample_jds/*.pdf
+data/sample_jds/*.txt
+
+# Email configuration (keep secret)
+email_config.py
